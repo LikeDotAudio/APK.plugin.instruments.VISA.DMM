@@ -94,7 +94,7 @@ KOMAND never acts on a retained publish (`AUDIO.komand/src/mqtt.rs:10`). The dev
 Files: `DMM.cad.json`, `DMM.dxf`, `DMM.json`, `DMM.probe.json`, `DMM_N.json`.
 
 - `DMM.json`: an OCA-style tree (`OcaBin`, `OcaBlock`, fields). The orchestrator stamps it once per device.
-- `DMM_N.json`: the block that repeats for a bank (`instruments/repeat.rs:20`).
+- `DMM_N.json`: the block that repeats for a bank (`ORCHESTRATOR.hunter.VISA/src/instruments/repeat.rs:34`).
 - `.cad.json`, `.probe.json`, `.dxf`: the drawing, its probe points and the DXF export.
 - Commands that the panel files name: `Do_System_Beeper`, `MEASure_Frequency`, `MEASure_Resistance`, `MEASure_Voltage_AC`, `MEASure_Voltage_DC`, `Read_IDN`, `Reset_Device`, `Set_Func`, `meter_reading`.
 
@@ -112,3 +112,80 @@ At the time of this page it reports these files as different from BIM: `34401A/3
 - SCPI-99: header paths, short forms and the `;` path rule (`_komand/scpi_paths.py`).
 - IEEE 488.2: common commands such as `*IDN?`; `*IDN?` goes last in a stacked message.
 - VISA resource strings for LAN, GPIB, USB and serial.
+
+## Model folders
+
+A model is a folder that holds `<Model>.gui`. This family has 15. Every folder has `<Model>.gui` and `<Model>.api.json`; the table lists the other files.
+
+| Model | Other files |
+|---|---|
+| `34401A` | `34401A.komand`, `34401A.qualified.json`, `34401A.scpi.json`, `SOURCES.md`, `commands_tree.md` |
+
+`<Model>.scpi.json` is the SCPI tree of the model (`_komand/schemas/scpi.schema.json`, checked by `_komand/scpi_paths.py`). Keys used here: `bench`, `manual`, `model`, `optional`, `roots`, `unresolved`.
+
+## Argument and reply vocabulary of the command tables
+
+- `arg` / `args` keys: `domain`, `kind`, `limits`, `max`, `min`, `unit`, `values`.
+- argument `kind` values: `bool`, `enum`, `integer`, `numeric`, `string`, `unknown`.
+- `returns` keys: `count`, `fields`, `separator`, `type`, `unit`; `returns.type` values: `AARD`, `BOOL`, `CRD`, `ERROR`, `NR1`, `NR3`.
+- `utopia` marks (the `UTOPIA` stacked read, `_komand/generate_device_apis.py:450`): none.
+
+## Panel field contract
+
+Keys and values that the files in `gui/` carry, with the line of the first use in that file. The reader column names one place in the code that uses the key.
+
+### `gui/DMM.cad.json` (429 lines)
+
+- Widget `type`: `OcaBin` :3, `OcaTable` :12.
+- Bus topics: `APK.audio/Gui/CaptureDrawing/DMM/groups` :170 (and 4 more under `APK.audio/Gui/CaptureDrawing/DMM/`); `APK.audio/System/CapturePoints/DMM/<serial>/<terminal>` :44 (and 8 more under `APK.audio/System/CapturePoints/DMM/`).
+
+### `gui/DMM.json` (782 lines)
+
+- Widget `type`: `OcaBin` :3, `OcaBlock` :15, `OcaSeparator` :705, `SelectorSwitch` :29, `_GuiAcquireLoop` :504, `_GuiActuator` :453, `_GuiSeek` :238, `_GuiTrendChart` :397, `_NeedleVUMeter` :92, `_TextInput` :760, `_Value` :179.
+- `komand_type`: `do` :99, `nab` :77, `set` :78.
+- `sub_path`: `DMM` :2.
+- `command`: `Do_System_Beeper` :701, `MEASure_Frequency` :313, `MEASure_Resistance` :338, `MEASure_Voltage_AC` :272, `MEASure_Voltage_DC` :259, `Read_IDN` :717, `Reset_Device` :620, `Set_Func` :80, `meter_reading` :83.
+- `readback`: `meter_reading` :83.
+- `input_name`: `value` :47.
+- Listen names: `MEASure_Frequency` :313, `MEASure_Resistance` :338, `MEASure_Voltage_AC` :272, `MEASure_Voltage_DC` :259, `meter_reading/function` :85, `meter_reading/value` :176.
+
+### `gui/DMM.probe.json` (241 lines)
+
+- Widget `type`: `OcaBin` :3, `OcaBlock` :12, `OcaTable` :36, `_GuiSweepStatus` :22.
+- HTTP endpoints: `/api/discovery/sweep` :27, `/api/poke` :62.
+- Bus topics: `APK.audio/Gui/CapturePoints/DMM` :40; `APK.audio/System/CapturePoints/DMM/<serial>/<terminal>` :157 (and 8 more under `APK.audio/System/CapturePoints/DMM/`); `APK.audio/System/CapturePoints/Poke` :63; `APK.audio/System/CapturePoints/Sweep` :26.
+
+### `gui/DMM_N.json` (330 lines)
+
+- Widget `type`: `OcaBin` :3, `OcaBlock` :15, `_GuiActuator` :86, `_GuiBankBars` :290, `_GuiButtonToggle` :29, `_GuiLinkGang` :278, `_Value` :152.
+- `komand_type`: `nab` :127.
+- `sub_path`: `DMM` :2.
+- `command`: `meter_reading` :130.
+- Listen names: `meter_reading/function` :182, `meter_reading/value` :215.
+- Placeholders: `${model}` :17, `${resource}` :17.
+- Bus topics: `APK.audio/System/Protocols/visa/Device/DMM/+/+/Reading/meter_reading/function` :308 (and 1 more under `APK.audio/System/Protocols/visa/`).
+
+| Key | First use | A reader |
+|---|---|---|
+| `command` | `gui/DMM.json:80` | `AUDIO.komand/src/models.rs:31` |
+| `converter` | `gui/DMM.json:82` | `AUDIO.komand/src/models.rs:35` |
+| `enable` | `gui/DMM.json:77` | `AUDIO.komand/src/models.rs:25` |
+| `endpoint` | `gui/DMM.probe.json:27` | `WEB.Frontend-Assets/SRC/FrontEnd/libControl/special/SweepStatus/SweepStatus.jsx:44` |
+| `input_name` | `gui/DMM.json:81` | `AUDIO.komand/src/models.rs:33` |
+| `komand_domain_from` | `gui/DMM.json:140` | `WEB.Frontend-Assets/SRC/FrontEnd/frameLayout/FieldComponent.jsx:222` |
+| `komand_handler` | `gui/DMM.json:76` | `WEB.Frontend-Assets/SRC/FrontEnd/comMQTT/MqttProvider.jsx:82` |
+| `komand_listen` | `gui/DMM.json:85` | `ORCHESTRATOR.hunter.VISA/src/instruments/panel_template/bind_readout.rs:57` |
+| `komand_mode_from` | `gui/DMM.json:417` | `WEB.Frontend-Assets/SRC/FrontEnd/libControl/graphing/TrendChart/TrendChart.jsx:123` |
+| `komand_nab_on_load` | `gui/DMM.json:501` | `WEB.Frontend-Assets/SRC/FrontEnd/comMQTT/useMqttState.jsx:112` |
+| `komand_readout` | `gui/DMM.json:768` | `WEB.Frontend-Assets/SRC/FrontEnd/comMQTT/useMqttState.jsx:144` |
+| `komand_type` | `gui/DMM.json:78` | `AUDIO.komand/src/models.rs:27` |
+| `poke` | `gui/DMM.probe.json:61` | `WEB.Frontend-Assets/SRC/FrontEnd/libControl/text/OcaTable/OcaTable.jsx:168` |
+| `readback` | `gui/DMM.json:83` | `AUDIO.komand/src/models.rs:50` |
+| `refresh` | `gui/DMM.cad.json:160` | `WEB.Frontend-Assets/SRC/FrontEnd/libControl/text/OcaTable/OcaTable.jsx:196` |
+| `source` | `gui/DMM.cad.json:161` | `WEB.Frontend-Assets/SRC/FrontEnd/libControl/text/OcaTable/OcaSchematicRail.jsx:36` |
+| `stream` | `gui/DMM.probe.json:63` | `WEB.Frontend-Assets/SRC/FrontEnd/libControl/text/OcaTable/OcaTable.jsx:409` |
+| `sub_path` | `gui/DMM.json:79` | `AUDIO.komand/src/models.rs:29` |
+
+## Audit coverage
+
+Read (2026-12-24): `thing.json`, this page, and the parent library's Python tools, Rust crate and schemas. The 1 command table(s), the files in `gui/` and the `.scpi.json` files were analysed by script (keys, counts, values, line numbers), not read line by line; samples were read by eye. `<Model>.gui` and `api.json` files: counts and keys by script, a sample read. Not read: `README.md` (generated), `commands_tree.md`, most `SOURCES.md`, `.dxf` drawings and any spreadsheet.
