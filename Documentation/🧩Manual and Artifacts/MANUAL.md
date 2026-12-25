@@ -57,4 +57,4 @@ The red NO BUS mark and the TEMPLATE mark show that the page sends nothing.
 
 - Only the 34401A has a `.komand` table. The other 14 models borrow it.
 - Most borrowed commands are not proven on those models.
-- The DMM panel is built for one channel.
+- The DMM panel has one channel only.
