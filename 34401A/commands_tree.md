@@ -4,7 +4,7 @@
 
 Generated from the `.komand` table by `apkaudio-komand build-trees`. Edit the table, not this file.
 
-**204 commands** — SET 94 · RIG 4 · NAB 73 · DO 33 · 152 unverified (74%)
+**205 commands** — SET 94 · RIG 4 · NAB 74 · DO 33 · 153 unverified (74%)
 
 `SET` one argument · `RIG` several applied together · `NAB` a query · `DO` a parameterless action. **†** marks a command swept out of a manual and never sent to the instrument.
 
@@ -164,6 +164,7 @@ Several statements in one message, so they hang off no single branch. Every stat
   - `DIODe?` — **NAB** `Get_Measure_Diode` · → 1 value · †
   - `FRESistance?` — **NAB** `Get_Measure_Fresistance` · → 1 value · †
   - `PERiod?` — **NAB** `Get_Measure_Period` · → NR3 s · †
+  - `FREQuency?` — **NAB** `MEASure_Frequency` · → NR3 Hz · †<br>Measure frequency, autoranged, default resolution
   - `RESistance?` — **NAB** `MEASure_Resistance` · → 1 value
   - `FREQuency?` — **NAB** `Measure_Frequency` · `<range>,<resolution>` · args: `range`, `resolution` · numeric · → 1 value
   - `RESistance?` — **NAB** `Measure_Resistance_2Wire` · `<range>,<resolution>` · args: `range`, `resolution` · numeric · → 1 value<br>Measure Resistance (2W)
